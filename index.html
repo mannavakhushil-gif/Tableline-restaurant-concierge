@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TableLine — Voice AI Host Stand for Independent Restaurants</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #F6F2EA;
+      --paper: #EFE9DD;
+      --ink: #171614;
+      --ink-soft: #545049;
+      --rule: #D9D0C1;
+      --terracotta: #C84B27;
+      --terracotta-dark: #A5391A;
+      --sage: #2E4A3E;
+      --sage-light: #E2EAE5;
+      --card: #FBF9F4;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .serif {
+      font-family: "Fraunces", Georgia, serif;
+      letter-spacing: -0.02em;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top Bar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 242, 234, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--rule);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--ink);
+      color: var(--cream);
+      display: grid;
+      place-items: center;
+      font-family: "Fraunces", serif;
+      font-size: 1rem;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-soft);
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--terracotta);
+      color: #FFFDF9;
+    }
+    .btn-primary:hover { background: var(--terracotta-dark); }
+    .btn-outline {
+      background: transparent;
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+    .btn-outline:hover { background: var(--paper); }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 64px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--terracotta);
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 20px;
+      font-size: clamp(2.3rem, 4.4vw, 3.65rem);
+      line-height: 1.08;
+      font-weight: 600;
+    }
+    .hero-sub {
+      font-size: 1.12rem;
+      color: var(--ink-soft);
+      max-width: 540px;
+      margin: 0 0 28px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .hero-note {
+      margin-top: 16px;
+      font-size: 0.85rem;
+      color: var(--ink-soft);
+    }
+
+    /* Live Receipt / Host Ticket Visual */
+    .ticket {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(23, 22, 20, 0.06);
+    }
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px dashed var(--rule);
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+    }
+    .pill-live {
+      background: var(--sage-light);
+      color: var(--sage);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+    .chat-sample {
+      margin: 18px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bubble {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      max-width: 88%;
+    }
+    .bubble-caller {
+      background: var(--paper);
+      align-self: flex-end;
+    }
+    .bubble-host {
+      background: var(--ink);
+      color: var(--cream);
+      align-self: flex-start;
+    }
+    .ticket-footer {
+      border-top: 1px solid var(--rule);
+      padding-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+    .ticket-footer strong {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    /* Sections */
+    section {
+      padding: 76px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .section-head {
+      max-width: 640px;
+      margin-bottom: 44px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+      line-height: 1.15;
+    }
+    .section-lead {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 1.05rem;
+    }
+
+    /* Problem Split */
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .problem-card {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .problem-num {
+      font-family: "Fraunces", serif;
+      font-size: 1.5rem;
+      color: var(--terracotta);
+      margin-bottom: 10px;
+    }
+    .problem-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+    }
+    .problem-card p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.94rem;
+    }
+
+    /* How the AI Works (Editorial Rows) */
+    .ai-list {
+      border-top: 1px solid var(--rule);
+    }
+    .ai-row {
+      display: grid;
+      grid-template-columns: 220px 1fr 260px;
+      gap: 24px;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--rule);
+      align-items: start;
+    }
+    .ai-tag {
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--sage);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .ai-row h3 {
+      margin: 0 0 6px;
+      font-size: 1.18rem;
+    }
+    .ai-row p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.95rem;
+    }
+    .ai-spec {
+      background: var(--paper);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      color: var(--ink);
+    }
+
+    /* Active Directory Strip */
+    .live-strip {
+      margin-top: 36px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      color: var(--ink);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+    .chip:hover { border-color: var(--ink); }
+
+    /* Join Us CTA */
+    .cta-section {
+      background: var(--ink);
+      color: var(--cream);
+      border-bottom: none;
+    }
+    .cta-box {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .cta-box h2 { color: var(--cream); }
+    .cta-box p {
+      color: #CFC7BA;
+      font-size: 1.05rem;
+      margin: 0 0 24px;
+    }
+    .cta-steps {
+      background: #22201D;
+      border: 1px solid #35322D;
+      border-radius: 12px;
+      padding: 22px;
+      font-size: 0.92rem;
+    }
+    .cta-steps div {
+      padding: 10px 0;
+      border-bottom: 1px solid #35322D;
+    }
+    .cta-steps div:last-child { border-bottom: none; }
+
+    footer {
+      background: var(--ink);
+      color: #9E9689;
+      border-top: 1px solid #2D2A26;
+      padding: 24px 0;
+      font-size: 0.86rem;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid, .problem-grid, .ai-row, .cta-box {
+        grid-template-columns: 1fr;
+      }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="/">
+        <span class="brand-mark">T</span>
+        <span>TableLine</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#problem">The Dinner Rush Problem</a>
+        <a href="#how-it-works">How the AI Works</a>
+        <a href="#join">Join Us</a>
+      </nav>
+      <a class="btn btn-primary" href="/register">Register Your Restaurant &rarr;</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HERO -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">Voice AI for Independent Dining Rooms</span>
+          <h1 class="serif">Never lose a Friday night table to a ringing phone.</h1>
+          <p class="hero-sub">
+            When the host stand is seating a line at the door, phone calls go to voicemail—and diners call the restaurant down the block. TableLine picks up on the first ring, checks your real floor plan, and locks in reservations on the spot.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/register">Join Us — Build Your Receptionist</a>
+            <a class="btn btn-outline" href="/r/maple-and-fig">Try Live Demo (Maple &amp; Fig)</a>
+          </div>
+          <p class="hero-note">Set up your hours, table sizes, and menu in 2 minutes. Get a live link immediately.</p>
+        </div>
+
+        <div class="ticket" aria-label="Sample reservation call">
+          <div class="ticket-top">
+            <span>INBOUND CALL &middot; 6:42 PM</span>
+            <span class="pill-live">CONFIRMED IN MYSQL</span>
+          </div>
+          <div class="chat-sample">
+            <div class="bubble bubble-caller">Hi, do you have space for 6 tonight around 7:30?</div>
+            <div class="bubble bubble-host">7:30 is full for 6, but I have a table open at 8:30—and parties of 6 or more after 8:30 get a complimentary appetizer. Want me to hold it?</div>
+            <div class="bubble bubble-caller">Yes please, put it under Khushil.</div>
+            <div class="bubble bubble-host">Done, Khushil. Table #5 is locked in for 6 guests at 8:30 PM.</div>
+          </div>
+          <div class="ticket-footer">
+            <div><span>Table</span><strong>#5 (6-Top)</strong></div>
+            <div><span>Seating Window</span><strong>90 Mins</strong></div>
+            <div><span>Perk Applied</span><strong>Free Appetizer</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. THE PROBLEM -->
+    <section id="problem">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Why Restaurants Miss Covers</span>
+          <h2 class="serif">A busy dining room shouldn't cost you tomorrow's reservations.</h2>
+          <p class="section-lead">
+            Most restaurants don't have a dedicated phone operator. Calls hit right when your team is plating, greeting walk-ins, or closing checks.
+          </p>
+        </div>
+
+        <div class="problem-grid">
+          <div class="problem-card">
+            <div class="problem-num">01</div>
+            <h3>Peak-Hour Voicemail</h3>
+            <p>Between 5:30 PM and 8:30 PM, nobody has two free minutes to answer menu questions or check the book. Unanswered callers rarely leave a message.</p>
+          </div>
+          <div class="problem-card">
+            <div class="problem-num">02</div>
+            <h3>Accidental Double-Bookings</h3>
+            <p>Jotting names on a notepad or taking two calls at once leads to overlapping seatings, long lobby waits, and stressed hosts.</p>
+          </div>
+          <div class="problem-card">
+            <div class="problem-num">03</div>
+            <h3>Empty Off-Peak Tables</h3>
+            <p>When 7:00 PM is packed, a hurried staff member says "we're full" instead of steering guests to 5:30 PM or 8:30 PM with an off-peak perk.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ABOUT THE AI -->
+    <section id="how-it-works">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">Under the Hood</span>
+          <h2 class="serif">An AI host that follows your house rules—never guesses.</h2>
+          <p class="section-lead">
+            Generic chatbots hallucinate open tables. Our voice receptionist is wired directly to your restaurant's live table inventory, hours, and menu.
+          </p>
+        </div>
+
+        <div class="ai-list">
+          <div class="ai-row">
+            <div class="ai-tag">01 / Live Floor Math</div>
+            <div>
+              <h3>Real-Time Table &amp; Turn-Time Checks</h3>
+              <p>Every booking checks exact seat counts and your custom seating duration (e.g., 90 minutes) using row-level database locking so two callers can never claim the same table.</p>
+            </div>
+            <div class="ai-spec"><strong>Guardrail:</strong> Atomic SQL transaction lock prevents race-condition double bookings.</div>
+          </div>
+
+          <div class="ai-row">
+            <div class="ai-tag">02 / Smart Slot Recovery</div>
+            <div>
+              <h3>Automatic Alternative Times &amp; Perks</h3>
+              <p>If prime time is booked out, the AI immediately checks nearby 30-minute windows and pitches off-peak incentives you approve—turning a lost call into a seated table.</p>
+            </div>
+            <div class="ai-spec"><strong>Custom Rules:</strong> You set party thresholds, seating length, and off-peak offers.</div>
+          </div>
+
+          <div class="ai-row">
+            <div class="ai-tag">03 / Menu &amp; Cancellations</div>
+            <div>
+              <h3>Answers Dish Questions &amp; Frees Cancelled Tables</h3>
+              <p>Callers can ask about dishes, categories, or prices from your uploaded menu, or cancel an existing reservation—instantly releasing that table back to the floor.</p>
+            </div>
+            <div class="ai-spec"><strong>Natural Voice:</strong> Low-latency speech pipeline with selectable host voices.</div>
+          </div>
+        </div>
+
+        <div class="live-strip">
+          <div>
+            <strong>Live Restaurants Running on TableLine:</strong>
+            <div style="font-size: 0.86rem; color: var(--ink-soft);">Click any active restaurant to test its voice receptionist right now.</div>
+          </div>
+          <div id="liveRestaurants" class="chips">
+            <a class="chip" href="/r/maple-and-fig">Maple &amp; Fig</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. JOIN US -->
+    <section id="join" class="cta-section">
+      <div class="wrap cta-box">
+        <div>
+          <span class="eyebrow" style="color: #F08A68;">Want to Join Us?</span>
+          <h2 class="serif">Launch your restaurant's own AI receptionist in two minutes.</h2>
+          <p>
+            Tell us your opening hours, how many tables you have, the max guests per table, and your menu. As soon as you register, we generate your dedicated voice receptionist link.
+          </p>
+          <a class="btn btn-primary" href="/register" style="padding: 14px 26px; font-size: 1rem;">
+            Join Us &amp; Register Your Restaurant &rarr;
+          </a>
+        </div>
+
+        <div class="cta-steps">
+          <div><strong>Step 1 &mdash; House Rules</strong><br><span style="color:#AFA79B;">Set your restaurant name, hours, seating length, and host voice.</span></div>
+          <div><strong>Step 2 &mdash; Floor Layout</strong><br><span style="color:#AFA79B;">Add table groups (e.g., 4 two-tops, 3 four-tops, 2 eight-tops).</span></div>
+          <div><strong>Step 3 &mdash; Menu &amp; Go Live</strong><br><span style="color:#AFA79B;">Add your dishes and immediately get your custom <code>/r/your-name</code> link.</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+      <div>
+        <div><strong>TableLine</strong> &mdash; Multi-Tenant AI Voice Concierge for Restaurants</div>
+        <div style="margin-top:4px; color:#CFC7BA;">
+          Enquiries: <a href="mailto:mannavakhushil@gmail.com" style="color:#F6F2EA;">mannavakhushil@gmail.com</a>
+          &middot; <a href="tel:+19432042198" style="color:#F6F2EA;">+1 (943) 204-2198</a>
+        </div>
+      </div>
+      <span><a href="/register" style="color:#EFE9DD;">Register a Restaurant</a> &middot; <a href="/r/maple-and-fig" style="color:#EFE9DD;">Maple &amp; Fig Demo</a></span>
+    </div>
+  </footer>
+
+  <script>
+    async function loadDirectory() {
+      const container = document.getElementById("liveRestaurants");
+      try {
+        const res = await fetch("/api/restaurants");
+        const data = await res.json();
+        const list = data.restaurants || [];
+        if (list.length) {
+          container.innerHTML = list.map(r =>
+            `<a class="chip" href="/r/${r.slug}">${r.name} &rarr;</a>`
+          ).join("");
+        }
+      } catch (e) {}
+    }
+    loadDirectory();
+  </script>
+</body>
+</html>

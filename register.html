@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register Your Restaurant — TableLine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #F6F2EA;
+      --paper: #EFE9DD;
+      --card: #FBF9F4;
+      --ink: #171614;
+      --ink-soft: #545049;
+      --rule: #D9D0C1;
+      --terracotta: #C84B27;
+      --terracotta-dark: #A5391A;
+      --sage: #2E4A3E;
+      --sage-bg: #E6EFEA;
+    }
+    * { box-sizing: border-box; font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .serif { font-family: "Fraunces", Georgia, serif; letter-spacing: -0.02em; }
+    header {
+      border-bottom: 1px solid var(--rule);
+      background: var(--cream);
+    }
+    .nav {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .back-link {
+      text-decoration: none;
+      color: var(--ink-soft);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .back-link:hover { color: var(--ink); }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 36px 20px 72px;
+    }
+    .page-head { margin-bottom: 28px; }
+    .page-head h1 { margin: 0 0 8px; font-size: clamp(1.8rem, 3.4vw, 2.5rem); }
+    .page-head p { margin: 0; color: var(--ink-soft); font-size: 1rem; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .step-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--terracotta);
+      margin-bottom: 4px;
+    }
+    .card h2 { margin: 0 0 16px; font-size: 1.2rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+
+    label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--rule);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 0.95rem;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--ink);
+    }
+
+    .table-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 10px;
+      align-items: end;
+    }
+    .menu-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 0.8fr 1.6fr auto;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: end;
+    }
+    button {
+      cursor: pointer;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 10px 14px;
+      border: 1px solid transparent;
+    }
+    .btn-add {
+      background: var(--paper);
+      color: var(--ink);
+      border-color: var(--rule);
+    }
+    .btn-add:hover { border-color: var(--ink); }
+    .btn-remove {
+      background: #F9E6E2;
+      color: #9E2A16;
+      padding: 10px 12px;
+    }
+    .btn-submit {
+      width: 100%;
+      background: var(--terracotta);
+      color: #FFFDF9;
+      padding: 15px 24px;
+      font-size: 1.02rem;
+    }
+    .btn-submit:hover { background: var(--terracotta-dark); }
+
+    .success-panel {
+      display: none;
+      background: var(--sage-bg);
+      border: 1px solid #B5CEC1;
+      border-radius: 14px;
+      padding: 24px;
+      margin-top: 22px;
+    }
+    .success-panel h3 {
+      margin: 0 0 8px;
+      color: var(--sage);
+      font-size: 1.3rem;
+    }
+    .link-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 14px;
+      background: #FFFFFF;
+      border: 1px solid #B5CEC1;
+      padding: 10px 14px;
+      border-radius: 10px;
+    }
+    .link-bar code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.92rem;
+      flex: 1;
+      word-break: break-all;
+    }
+    .btn-launch {
+      background: var(--sage);
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    @media (max-width: 720px) {
+      .menu-row { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="back-link" href="/">&larr; Back to Overview</a>
+      <span style="font-weight:700;">TableLine Onboarding</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="page-head">
+      <h1 class="serif">Set up your restaurant's AI receptionist</h1>
+      <p>Fill out your dining room details below. Your custom voice concierge link will be ready the moment you submit.</p>
+    </div>
+
+    <form id="registerForm">
+      <div class="card">
+        <span class="step-badge">Step 1 of 3</span>
+        <h2>Restaurant Profile &amp; Service Hours</h2>
+        <div class="grid-2">
+          <div>
+            <label for="name">Restaurant Name *</label>
+            <input id="name" name="name" placeholder="e.g., Osteria Verde" required />
+          </div>
+          <div>
+            <label for="voice">Receptionist Voice</label>
+            <select id="voice" name="voice">
+              <option value="en-US-AriaNeural">Aria &mdash; Warm &amp; Polished (Female)</option>
+              <option value="en-US-GuyNeural">Guy &mdash; Calm &amp; Friendly (Male)</option>
+              <option value="en-US-JennyNeural">Jenny &mdash; Bright &amp; Clear (Female)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-top: 14px;">
+          <div>
+            <label for="open_time">Opening Time</label>
+            <input id="open_time" type="time" value="11:00" required />
+          </div>
+          <div>
+            <label for="close_time">Closing Time</label>
+            <input id="close_time" type="time" value="22:00" required />
+          </div>
+          <div>
+            <label for="slot_duration_min">Table Turn Time (mins)</label>
+            <input id="slot_duration_min" type="number" min="30" max="240" value="90" required />
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top: 14px;">
+          <div>
+            <label for="perk_min_party">Off-Peak Perk Min Party Size</label>
+            <input id="perk_min_party" type="number" min="2" max="20" value="6" />
+          </div>
+          <div>
+            <label for="perk_text">Off-Peak Incentive (optional)</label>
+            <input id="perk_text" value="free appetizer" placeholder="e.g., free appetizer or leave blank" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="step-badge">Step 2 of 3</span>
+        <h2>Tables &amp; Max Guests Per Table</h2>
+        <div id="tablesContainer">
+          <div class="table-row">
+            <div>
+              <label>Max Guests per Table</label>
+              <input type="number" class="tbl-seats" min="1" max="24" value="2" />
+            </div>
+            <div>
+              <label>Number of Tables</label>
+              <input type="number" class="tbl-count" min="0" max="50" value="4" />
+            </div>
+            <button type="button" class="btn-remove" onclick="removeRow(this)">Remove</button>
+          </div>
+          <div class="table-row">
+            <div>
+              <label>Max Guests per Table</label>
+              <input type="number" class="tbl-seats" min="1" max="24" value="4" />
+            </div>
+            <div>
+              <label>Number of Tables</label>
+              <input type="number" class="tbl-count" min="0" max="50" value="4" />
+            </div>
+            <button type="button" class="btn-remove" onclick="removeRow(this)">Remove</button>
+          </div>
+        </div>
+        <button type="button" class="btn-add" onclick="addTableRow()">+ Add Another Table Size</button>
+      </div>
+
+      <div class="card">
+        <span class="step-badge">Step 3 of 3</span>
+        <h2>Menu Items</h2>
+        <div id="menuContainer">
+          <div class="menu-row">
+            <div>
+              <label>Dish Name</label>
+              <input type="text" class="menu-name" placeholder="e.g., Wood-Fired Margherita" />
+            </div>
+            <div>
+              <label>Category</label>
+              <input type="text" class="menu-cat" value="Entree" />
+            </div>
+            <div>
+              <label>Price ($)</label>
+              <input type="number" step="0.01" class="menu-price" placeholder="19.00" />
+            </div>
+            <div>
+              <label>Notes / Description</label>
+              <input type="text" class="menu-desc" placeholder="San Marzano tomato, fresh basil" />
+            </div>
+            <button type="button" class="btn-remove" onclick="removeRow(this)">Remove</button>
+          </div>
+        </div>
+        <button type="button" class="btn-add" onclick="addMenuRow()">+ Add Menu Item</button>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">Create My AI Receptionist &amp; Generate Link</button>
+    </form>
+
+    <div id="successPanel" class="success-panel">
+      <h3 class="serif">Your AI receptionist is live!</h3>
+      <p id="successSummary" style="margin:0; color:#1F352B;"></p>
+      <div class="link-bar">
+        <code id="generatedUrl"></code>
+        <button type="button" class="btn-add" onclick="copyLink()">Copy Link</button>
+        <a id="launchLink" class="btn-launch" href="#" target="_blank">Open Receptionist &rarr;</a>
+        </div>
+    <div style="margin-top:28px; padding-top:18px; border-top:1px solid var(--rule); font-size:0.88rem; color:var(--ink-soft); display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px;">
+      <span>Questions about onboarding or custom floor rules?</span>
+      <span>
+        <a href="mailto:mannavakhushil@gmail.com" style="color:var(--ink); font-weight:600;">mannavakhushil@gmail.com</a>
+        &middot; <a href="tel:+19432042198" style="color:var(--ink); font-weight:600;">+1 (943) 204-2198</a>
+      </span>
+    </div>
+  </div>
+
+  <script>
+    function removeRow(btn) {
+      const parent = btn.parentElement.parentElement;
+      if (parent.children.length > 1) {
+        btn.parentElement.remove();
+      }
+    }
+
+    function addTableRow() {
+      const container = document.getElementById("tablesContainer");
+      const div = document.createElement("div");
+      div.className = "table-row";
+      div.innerHTML = `
+        <div>
+          <label>Max Guests per Table</label>
+          <input type="number" class="tbl-seats" min="1" max="24" value="6" />
+        </div>
+        <div>
+          <label>Number of Tables</label>
+          <input type="number" class="tbl-count" min="0" max="50" value="2" />
+        </div>
+        <button type="button" class="btn-remove" onclick="removeRow(this)">Remove</button>
+      `;
+      container.appendChild(div);
+    }
+
+    function addMenuRow() {
+      const container = document.getElementById("menuContainer");
+      const div = document.createElement("div");
+      div.className = "menu-row";
+      div.innerHTML = `
+        <div>
+          <label>Dish Name</label>
+          <input type="text" class="menu-name" placeholder="Dish name" />
+        </div>
+        <div>
+          <label>Category</label>
+          <input type="text" class="menu-cat" value="Entree" />
+        </div>
+        <div>
+          <label>Price ($)</label>
+          <input type="number" step="0.01" class="menu-price" placeholder="16.00" />
+        </div>
+        <div>
+          <label>Notes / Description</label>
+          <input type="text" class="menu-desc" placeholder="Short description" />
+        </div>
+        <button type="button" class="btn-remove" onclick="removeRow(this)">Remove</button>
+      `;
+      container.appendChild(div);
+    }
+
+    function copyLink() {
+      const text = document.getElementById("generatedUrl").textContent;
+      navigator.clipboard.writeText(text);
+    }
+
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "Building your receptionist...";
+
+      try {
+        const tables = Array.from(document.querySelectorAll(".table-row")).map(row => ({
+          seats: parseInt(row.querySelector(".tbl-seats").value || "2", 10),
+          count: parseInt(row.querySelector(".tbl-count").value || "0", 10),
+        }));
+
+        const menu_items = Array.from(document.querySelectorAll(".menu-row"))
+          .map(row => ({
+            name: row.querySelector(".menu-name").value.trim(),
+            category: row.querySelector(".menu-cat").value.trim() || "Entree",
+            price: parseFloat(row.querySelector(".menu-price").value || "0"),
+            description: row.querySelector(".menu-desc").value.trim(),
+          }))
+          .filter(item => item.name.length > 0);
+
+        const payload = {
+          name: document.getElementById("name").value.trim(),
+          voice: document.getElementById("voice").value,
+          open_time: document.getElementById("open_time").value,
+          close_time: document.getElementById("close_time").value,
+          slot_duration_min: parseInt(document.getElementById("slot_duration_min").value || "90", 10),
+          perk_min_party: parseInt(document.getElementById("perk_min_party").value || "6", 10),
+          perk_text: document.getElementById("perk_text").value.trim() || null,
+          tables,
+          menu_items,
+        };
+
+        const res = await fetch("/api/restaurants", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const out = await res.json();
+        if (!res.ok) {
+          alert(out.detail || "Could not register restaurant.");
+          return;
+        }
+
+        const fullUrl = window.location.origin + out.voice_url;
+        const dbPath = `/d/${out.slug}`;
+        const fullDbUrl = window.location.origin + dbPath;
+        document.getElementById("successSummary").textContent =
+          `${out.name} is configured with ${out.tables_created} tables and ${out.menu_items_created} menu items.`;
+        document.getElementById("generatedUrl").textContent = fullUrl;
+        document.getElementById("launchLink").href = out.voice_url;
+        let dbBar = document.getElementById("dbLinkBar");
+        if (!dbBar) {
+          dbBar = document.createElement("div");
+          dbBar.id = "dbLinkBar";
+          dbBar.className = "link-bar";
+          dbBar.innerHTML = `
+            <code id="generatedDbUrl"></code>
+            <a id="launchDbLink" class="btn-add" href="#" target="_blank" style="text-decoration:none;">Open Restaurant Database &rarr;</a>
+          `;
+          document.getElementById("successPanel").insertBefore(dbBar, document.getElementById("successPanel").querySelector("div[style*='margin-top:28px']"));
+        }
+        document.getElementById("generatedDbUrl").textContent = fullDbUrl;
+        document.getElementById("launchDbLink").href = dbPath;
+        const panel = document.getElementById("successPanel");
+        panel.style.display = "block";
+        panel.scrollIntoView({ behavior: "smooth" });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Create My AI Receptionist & Generate Link";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Your AI Voice Receptionist</title>
+  <style>
+    :root {
+      --bg: #120f0d;
+      --card: #1c1714;
+      --border: #332923;
+      --text: #f5efe8;
+      --muted: #b5a699;
+      --accent: #e06d2b;
+      --accent-hover: #c85c1d;
+      --ok: #265c3b;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 32px 16px 64px;
+    }
+    .container { max-width: 820px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    .header h1 { margin: 0; font-size: 1.7rem; }
+    .header p { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
+    .badge-link {
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.15rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #120f0d;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .row-item {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 10px;
+      align-items: end;
+    }
+    .menu-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 0.8fr 1.8fr auto;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: end;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .btn-secondary { background: #2b231e; color: var(--text); border: 1px solid var(--border); }
+    .btn-remove { background: #3a1d1d; color: #ffb4b4; padding: 10px 12px; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      padding: 13px 22px;
+      font-size: 1rem;
+      width: 100%;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .result-box {
+      display: none;
+      background: #142b1d;
+      border: 1px solid var(--ok);
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 18px;
+    }
+    .result-box a { color: #8ff0b2; font-weight: 600; }
+    .existing-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .chip {
+      background: #261f1b;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Launch Your AI Voice Receptionist</h1>
+        <p>Enter your restaurant hours, table layout, and menu to get a live voice concierge link.</p>
+      </div>
+      <a class="badge-link" href="/maple-and-fig">Open Maple &amp; Fig Demo</a>
+    </div>
+
+    <div class="card">
+      <h2>Existing Receptionists</h2>
+      <div id="existingRestaurants" class="existing-list">Loading...</div>
+    </div>
+
+    <form id="onboardingForm">
+      <div class="card">
+        <h2>1. Restaurant Details &amp; Hours</h2>
+        <div class="grid-2">
+          <div>
+            <label for="name">Restaurant Name *</label>
+            <input id="name" name="name" placeholder="e.g., Saffron &amp; Oak" required />
+          </div>
+          <div>
+            <label for="voice">Receptionist Voice</label>
+            <select id="voice" name="voice">
+              <option value="en-US-AriaNeural">Aria (Warm US Female)</option>
+              <option value="en-US-GuyNeural">Guy (Friendly US Male)</option>
+              <option value="en-US-JennyNeural">Jenny (Clear US Female)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-top: 14px;">
+          <div>
+            <label for="open_time">Opening Time</label>
+            <input id="open_time" name="open_time" type="time" value="11:00" required />
+          </div>
+          <div>
+            <label for="close_time">Closing Time</label>
+            <input id="close_time" name="close_time" type="time" value="22:00" required />
+          </div>
+          <div>
+            <label for="slot_duration_min">Seating Length (mins)</label>
+            <input id="slot_duration_min" name="slot_duration_min" type="number" min="30" max="240" value="90" required />
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top: 14px;">
+          <div>
+            <label for="perk_min_party">Off-Peak Perk Min Party Size</label>
+            <input id="perk_min_party" name="perk_min_party" type="number" min="2" max="20" value="6" />
+          </div>
+          <div>
+            <label for="perk_text">Off-Peak Perk Offer (optional)</label>
+            <input id="perk_text" name="perk_text" value="free appetizer" placeholder="e.g., free appetizer or leave blank" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Tables &amp; Max Guests Per Table</h2>
+        <div id="tablesContainer">
+          <div class="row-item">
+            <div>
+              <label>Max Guests (Seats)</label>
+              <input type="number" class="tbl-seats" min="1" max="20" value="2" />
+            </div>
+            <div>
+              <label>Number of Tables</label>
+              <input type="number" class="tbl-count" min="0" max="50" value="3" />
+            </div>
+            <button type="button" class="btn-remove" onclick="removeRow(this)">Remove</button>
+          </div>
+          <div class="row-item">
+            <div>
+              <label>Max Guests (Seats)</label>
+              <input type="number" class="tbl-seats" min="1" max="20" value="4" />
+            </div>
+            <div>
+              <label>Number of Tables</label>
+              <input type="number" class="tbl-count" min="0" max="50" value="3" />
+            </div>
+            <button type="button" class="btn-remove" onclick="removeRow(this)">Remove</button>
+          </div>
+        </div>
+        <button type="button" class="btn-secondary" onclick="addTableRow()">+ Add Table Group</button>
+      </div>
+
+      <div class="card">
+        <h2>3. Menu Items</h2>
+        <div id="menuContainer">
+          <div class="menu-row">
+            <div>
+              <label>Dish Name</label>
+              <input type="text" class="menu-name" placeholder="e.g., Truffle Risotto" />
+            </div>
+            <div>
+              <label>Category</label>
+              <input type="text" class="menu-cat" value="Entree" />
+            </div>
+            <div>
+              <label>Price ($)</label>
+              <input type="number" step="0.01" class="menu-price" placeholder="24.00" />
+            </div>
+            <div>
+              <label>Description</label>
+              <input type="text" class="menu-desc" placeholder="Creamy arborio rice, roasted mushrooms" />
+            </div>
+            <button type="button" class="btn-remove" onclick="removeRow(this)">Remove</button>
+          </div>
+        </div>
+        <button type="button" class="btn-secondary" onclick="addMenuRow()">+ Add Menu Item</button>
+      </div>
+
+      <button type="submit" class="btn-primary">Create My AI Receptionist</button>
+    </form>
+
+    <div id="resultBox" class="result-box">
+      <h3 style="margin-top: 0;">Your AI Receptionist is Ready!</h3>
+      <p id="resultSummary"></p>
+      <p>Live Receptionist Link: <a id="resultLink" href="#" target="_blank">Open Voice Console</a></p>
+    </div>
+  </div>
+
+  <script>
+    function removeRow(btn) {
+      const parent = btn.parentElement.parentElement;
+      if (parent.children.length > 1) {
+        btn.parentElement.remove();
+      }
+    }
+
+    function addTableRow() {
+      const container = document.getElementById("tablesContainer");
+      const div = document.createElement("div");
+      div.className = "row-item";
+      div.innerHTML = `
+        <div>
+          <label>Max Guests (Seats)</label>
+          <input type="number" class="tbl-seats" min="1" max="20" value="6" />
+        </div>
+        <div>
+          <label>Number of Tables</label>
+          <input type="number" class="tbl-count" min="0" max="50" value="2" />
+        </div>
+        <button type="button" class="btn-remove" onclick="removeRow(this)">Remove</button>
+      `;
+      container.appendChild(div);
+    }
+
+    function addMenuRow() {
+      const container = document.getElementById("menuContainer");
+      const div = document.createElement("div");
+      div.className = "menu-row";
+      div.innerHTML = `
+        <div>
+          <label>Dish Name</label>
+          <input type="text" class="menu-name" placeholder="Dish name" />
+        </div>
+        <div>
+          <label>Category</label>
+          <input type="text" class="menu-cat" value="Entree" />
+        </div>
+        <div>
+          <label>Price ($)</label>
+          <input type="number" step="0.01" class="menu-price" placeholder="18.00" />
+        </div>
+        <div>
+          <label>Description</label>
+          <input type="text" class="menu-desc" placeholder="Short description" />
+        </div>
+        <button type="button" class="btn-remove" onclick="removeRow(this)">Remove</button>
+      `;
+      container.appendChild(div);
+    }
+
+    async function loadExisting() {
+      const box = document.getElementById("existingRestaurants");
+      try {
+        const res = await fetch("/api/restaurants");
+        const data = await res.json();
+        const items = data.restaurants || [];
+        if (!items.length) {
+          box.textContent = "No restaurants configured yet.";
+          return;
+        }
+        box.innerHTML = items.map(r =>
+          `<a class="chip" href="/r/${r.slug}">${r.name} (/r/${r.slug})</a>`
+        ).join("");
+      } catch (e) {
+        box.textContent = "Could not load existing restaurants.";
+      }
+    }
+
+    document.getElementById("onboardingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const tables = Array.from(document.querySelectorAll(".row-item")).map(row => ({
+        seats: parseInt(row.querySelector(".tbl-seats").value || "2", 10),
+        count: parseInt(row.querySelector(".tbl-count").value || "0", 10),
+      }));
+
+      const menu_items = Array.from(document.querySelectorAll(".menu-row"))
+        .map(row => ({
+          name: row.querySelector(".menu-name").value.trim(),
+          category: row.querySelector(".menu-cat").value.trim() || "Entree",
+          price: parseFloat(row.querySelector(".menu-price").value || "0"),
+          description: row.querySelector(".menu-desc").value.trim(),
+        }))
+        .filter(item => item.name.length > 0);
+
+      const payload = {
+        name: document.getElementById("name").value.trim(),
+        voice: document.getElementById("voice").value,
+        open_time: document.getElementById("open_time").value,
+        close_time: document.getElementById("close_time").value,
+        slot_duration_min: parseInt(document.getElementById("slot_duration_min").value || "90", 10),
+        perk_min_party: parseInt(document.getElementById("perk_min_party").value || "6", 10),
+        perk_text: document.getElementById("perk_text").value.trim() || null,
+        tables,
+        menu_items,
+      };
+
+      const res = await fetch("/api/restaurants", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const out = await res.json();
+      if (!res.ok) {
+        alert(out.detail || "Failed to create receptionist.");
+        return;
+      }
+
+      const resultBox = document.getElementById("resultBox");
+      const link = document.getElementById("resultLink");
+      document.getElementById("resultSummary").textContent =
+        `Created "${out.name}" with ${out.tables_created} tables and ${out.menu_items_created} menu items.`;
+      link.href = out.voice_url;
+      link.textContent = window.location.origin + out.voice_url;
+      resultBox.style.display = "block";
+      loadExisting();
+    });
+
+    loadExisting();
+  </script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restaurant Database — TableLine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #F6F2EA;
+      --paper: #EFE9DD;
+      --card: #FBF9F4;
+      --ink: #171614;
+      --ink-soft: #545049;
+      --rule: #D9D0C1;
+      --terracotta: #C84B27;
+      --terracotta-dark: #A5391A;
+      --sage: #2E4A3E;
+      --sage-bg: #E6EFEA;
+      --crimson: #9E2A16;
+      --crimson-bg: #F9E6E2;
+    }
+    * { box-sizing: border-box; font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { margin: 0; background: var(--cream); color: var(--ink); line-height: 1.5; }
+    .serif { font-family: "Fraunces", Georgia, serif; letter-spacing: -0.02em; }
+    header { border-bottom: 1px solid var(--rule); background: var(--cream); }
+    .nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .nav a { text-decoration: none; color: var(--ink-soft); font-weight: 600; font-size: 0.9rem; }
+    .nav a:hover { color: var(--ink); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 72px; }
+    .head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .head-row h1 { margin: 0; font-size: clamp(1.8rem, 3.2vw, 2.5rem); }
+    .head-row p { margin: 4px 0 0; color: var(--ink-soft); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-decoration: none;
+      border: 1px solid var(--rule);
+      cursor: pointer;
+    }
+    .btn-voice { background: var(--terracotta); color: #fff; border-color: var(--terracotta); }
+    .btn-voice:hover { background: var(--terracotta-dark); }
+    .btn-ghost { background: var(--card); color: var(--ink); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 6px; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .kpi span { font-size: 0.8rem; color: var(--ink-soft); font-weight: 600; }
+    .kpi strong { display: block; font-size: 1.5rem; margin-top: 4px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 22px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.15rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+    th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .badge.booked, .badge.confirmed { background: var(--sage-bg); color: var(--sage); }
+    .badge.cancelled { background: var(--crimson-bg); color: var(--crimson); }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .inline-form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    input {
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--rule);
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.88rem;
+    }
+    .transcript-box {
+      white-space: pre-wrap;
+      background: var(--paper);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 860px) {
+      .kpis, .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="/">&larr; Home</a>
+      <div style="display:flex; gap:18px;">
+        <a href="/register">Register Another Restaurant</a>
+        <a id="topVoiceLink" href="#">Open Voice Receptionist &rarr;</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="head-row">
+      <div>
+        <h1 class="serif" id="restTitle">Loading Database...</h1>
+        <p id="restMeta"></p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-ghost" onclick="loadData()">Refresh</button>
+        <a id="ctaVoiceLink" class="btn btn-voice" href="#">Test Voice Receptionist &rarr;</a>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span>Total Tables</span><strong id="kpiTables">0</strong></div>
+      <div class="kpi"><span>Active Reservations</span><strong id="kpiActiveRes">0</strong></div>
+      <div class="kpi"><span>Menu Items</span><strong id="kpiMenu">0</strong></div>
+      <div class="kpi"><span>Logged Calls</span><strong id="kpiCalls">0</strong></div>
+    </div>
+
+    <div class="card">
+      <h2>Reservations</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Guest</th>
+              <th>Party</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Table</th>
+              <th>Perk</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="reservationsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h2>Floor Plan (Tables)</h2>
+        <form class="inline-form" onsubmit="handleAddTable(event)">
+          <input id="newTableSeats" type="number" min="1" max="24" value="4" placeholder="Max seats" style="width:110px;" required />
+          <input id="newTableCount" type="number" min="1" max="50" value="1" placeholder="Count" style="width:95px;" required />
+          <button type="submit" class="btn btn-ghost">+ Add Table</button>
+        </form>
+        <table>
+          <thead><tr><th>Table ID</th><th>Max Guests (Seats)</th></tr></thead>
+          <tbody id="tablesBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Menu Items</h2>
+        <form class="inline-form" onsubmit="handleAddMenu(event)">
+          <input id="newMenuName" type="text" placeholder="Dish name" style="flex:1; min-width:130px;" required />
+          <input id="newMenuCat" type="text" value="Entree" placeholder="Category" style="width:105px;" />
+          <input id="newMenuPrice" type="number" step="0.01" placeholder="Price" style="width:90px;" />
+          <button type="submit" class="btn btn-ghost">+ Add Dish</button>
+        </form>
+        <table>
+          <thead><tr><th>Dish</th><th>Category</th><th>Price</th></tr></thead>
+          <tbody id="menuBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Recent Call Logs</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Started</th>
+              <th>Duration</th>
+              <th>Outcome</th>
+              <th>Transcript</th>
+            </tr>
+          </thead>
+          <tbody id="callsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const slug = window.location.pathname.replace(/^\/(d|db)\//, "").split("/")[0] || "maple-and-fig";
+    document.getElementById("topVoiceLink").href = `/r/${slug}`;
+    document.getElementById("ctaVoiceLink").href = `/r/${slug}`;
+
+    async function loadData() {
+      const res = await fetch(`/api/restaurants/${encodeURIComponent(slug)}/data`);
+      const data = await res.json();
+      const r = data.restaurant;
+      document.title = `${r.name} — Restaurant Database`;
+      document.getElementById("restTitle").textContent = `${r.name} — Database`;
+      document.getElementById("restMeta").textContent =
+        `Slug: /d/${r.slug} · Hours: ${r.open_time}–${r.close_time} · Turn time: ${r.slot_duration_min} mins · Voice: ${r.voice}`;
+
+      const tables = data.tables || [];
+      const reservations = data.reservations || [];
+      const menu = data.menu_items || [];
+      const calls = data.calls || [];
+
+      document.getElementById("kpiTables").textContent = tables.length;
+      document.getElementById("kpiActiveRes").textContent =
+        reservations.filter(x => x.status === "booked" || x.status === "confirmed").length;
+      document.getElementById("kpiMenu").textContent = menu.length;
+      document.getElementById("kpiCalls").textContent = calls.length;
+
+      document.getElementById("reservationsBody").innerHTML = reservations.length
+        ? reservations.map(row => `
+            <tr>
+              <td>#${row.id}</td>
+              <td><strong>${row.guest_name || ""}</strong></td>
+              <td>${row.party_size}</td>
+              <td>${row.res_date}</td>
+              <td>${row.start_time}</td>
+              <td>Table #${row.table_id}</td>
+              <td>${row.perk || "—"}</td>
+              <td><span class="badge ${row.status}">${row.status}</span></td>
+              <td>
+                ${(row.status === "booked" || row.status === "confirmed")
+                  ? `<button class="btn btn-sm btn-ghost" onclick="cancelBooking(${row.id})">Cancel</button>`
+                  : "—"}
+              </td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="9" style="color:var(--ink-soft);">No reservations yet for this restaurant.</td></tr>`;
+
+      document.getElementById("tablesBody").innerHTML = tables.length
+        ? tables.map(t => `<tr><td>Table #${t.id}</td><td>Up to ${t.seats} guests</td></tr>`).join("")
+        : `<tr><td colspan="2" style="color:var(--ink-soft);">No tables configured.</td></tr>`;
+
+      document.getElementById("menuBody").innerHTML = menu.length
+        ? menu.map(m => `<tr><td>${m.name}</td><td>${m.category || "—"}</td><td>$${Number(m.price || 0).toFixed(2)}</td></tr>`).join("")
+        : `<tr><td colspan="3" style="color:var(--ink-soft);">No menu items yet.</td></tr>`;
+
+      document.getElementById("callsBody").innerHTML = calls.length
+        ? calls.map(c => `
+            <tr>
+              <td>#${c.id}</td>
+              <td>${c.started_at || ""}</td>
+              <td>${c.duration_sec}s</td>
+              <td><span class="badge">${c.outcome}</span></td>
+              <td><div class="transcript-box">${c.transcript || ""}</div></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5" style="color:var(--ink-soft);">No calls logged yet for this restaurant.</td></tr>`;
+    }
+
+    async function cancelBooking(id) {
+      await fetch(`/api/restaurants/${encodeURIComponent(slug)}/reservations/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "cancelled" }),
+      });
+      loadData();
+    }
+
+    async function handleAddTable(e) {
+      e.preventDefault();
+      const seats = parseInt(document.getElementById("newTableSeats").value, 10);
+      const count = parseInt(document.getElementById("newTableCount").value, 10);
+      await fetch(`/api/restaurants/${encodeURIComponent(slug)}/tables`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ seats, count }),
+      });
+      loadData();
+    }
+
+    async function handleAddMenu(e) {
+      e.preventDefault();
+      const name = document.getElementById("newMenuName").value.trim();
+      const category = document.getElementById("newMenuCat").value.trim() || "Entree";
+      const price = parseFloat(document.getElementById("newMenuPrice").value || "0");
+      if (!name) return;
+      await fetch(`/api/restaurants/${encodeURIComponent(slug)}/menu`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, category, price }),
+      });
+      document.getElementById("newMenuName").value = "";
+      document.getElementById("newMenuPrice").value = "";
+      loadData();
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
