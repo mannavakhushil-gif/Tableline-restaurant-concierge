@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maple &amp; Fig — Live Voice Console</title>
+  <style>
+    :root {
+      --bg: #0f0c0a;
+      --panel: #191411;
+      --panel-2: #231c18;
+      --border: rgba(255, 237, 213, 0.1);
+      --text: #faf5f0;
+      --muted: #a89f97;
+      --accent: #ea580c;
+      --accent-soft: rgba(234, 88, 12, 0.16);
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(234, 88, 12, 0.16), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .console {
+      width: 100%;
+      max-width: 520px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ea580c, #9a3412);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      box-shadow: 0 8px 24px rgba(234, 88, 12, 0.35);
+    }
+    h1 { margin: 0; font-size: 19px; font-weight: 700; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .pill.live .dot { background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 1.4s infinite; }
+    .pill.speaking .dot { background: var(--amber); box-shadow: 0 0 10px var(--amber); animation: pulse 0.8s infinite; }
+    .pill.thinking .dot { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; animation: pulse 0.9s infinite; }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .stage {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .stage-label { font-size: 13px; font-weight: 600; color: #ffedd5; }
+    .stage-timer { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .bars {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+    }
+    .bar {
+      width: 4px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(250, 245, 240, 0.28);
+      transition: height 0.18s ease, background 0.18s ease;
+    }
+    .active-wave .bar {
+      background: var(--accent);
+      animation: wave 0.9s ease-in-out infinite;
+    }
+    .active-wave .bar:nth-child(2) { animation-delay: 0.12s; }
+    .active-wave .bar:nth-child(3) { animation-delay: 0.24s; }
+    .active-wave .bar:nth-child(4) { animation-delay: 0.36s; }
+    .active-wave .bar:nth-child(5) { animation-delay: 0.48s; }
+    @keyframes wave {
+      0%, 100% { height: 6px; }
+      50% { height: 26px; }
+    }
+
+    .booking-banner {
+      display: none;
+      padding: 12px 15px;
+      border-radius: 16px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.32);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .booking-banner.cancelled {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.32);
+    }
+
+    .transcript {
+      height: 290px;
+      overflow-y: auto;
+      background: #120e0c;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      padding: 11px 14px;
+      border-radius: 16px;
+      max-width: 84%;
+      font-size: 14px;
+      line-height: 1.45;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .agent {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    .user {
+      background: linear-gradient(135deg, #ea580c, #c2410c);
+      color: #fff;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .chip {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: #e7e5e4;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .chip:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .chip:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 10px;
+    }
+    button.ctrl {
+      padding: 13px 14px;
+      border: none;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    button.ctrl:active:not(:disabled) { transform: scale(0.98); }
+    button.ctrl:disabled { opacity: 0.38; cursor: not-allowed; }
+    .start { background: var(--green); color: #071b0e; }
+    .mute { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .hangup { background: var(--red); color: #fff; }
+
+    .composer {
+      display: flex;
+      gap: 8px;
+    }
+    .composer input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: #120e0c;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .composer input:focus { border-color: var(--accent); }
+    .composer button {
+      padding: 11px 16px;
+      border-radius: 13px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .composer button:disabled { opacity: 0.38; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="console">
+    <div class="top-bar">
+      <div class="brand">
+        <div class="avatar">M&amp;F</div>
+        <div>
+          <h1>Maple &amp; Fig</h1>
+          <div class="sub">Real-Time AI Concierge &amp; Reservations</div>
+        </div>
+      </div>
+      <div class="pill" id="statePill">
+        <span class="dot"></span>
+        <span id="stateText">Standby</span>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div>
+        <div class="stage-label" id="status">Ready to connect</div>
+        <div class="stage-timer" id="timer">00:00 • WebSocket + edge-tts</div>
+      </div>
+      <div class="bars" id="waveBars">
+        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        <div class="bar"></div><div class="bar"></div>
+      </div>
+    </div>
+
+    <div class="booking-banner" id="bookingBanner"></div>
+
+    <div class="transcript" id="transcript"></div>
+
+    <div class="chips">
+      <button class="chip" data-prompt="Hi, can I book a table for 4 tomorrow at 7 PM?" onclick="useChip(this)" disabled>Book 4 @ 7 PM</button>
+      <button class="chip" data-prompt="Do you have anything for 6 people at 5:30 PM?" onclick="useChip(this)" disabled>6 guests @ 5:30 PM</button>
+      <button class="chip" data-prompt="I need to cancel my reservation." onclick="useChip(this)" disabled>Cancel reservation</button>
+      <button class="chip" data-prompt="What desserts and appetizers are on the menu?" onclick="useChip(this)" disabled>Menu check</button>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl start" id="startBtn" onclick="startCall()">Start Call</button>
+      <button class="ctrl mute" id="muteBtn" onclick="toggleMute()" disabled>Mute Mic</button>
+      <button class="ctrl hangup" id="hangupBtn" onclick="hangUp()" disabled>Hang Up</button>
+    </div>
+
+    <div class="composer">
+      <input id="textInput" placeholder="Speak into mic or type a message..." onkeydown="if(event.key==='Enter') sendTyped()" />
+      <button id="sendBtn" onclick="sendTyped()" disabled>Send</button>
+    </div>
+  </div>
+
+  <script>
+    let ws = null;
+    let recognition = null;
+    let timerInterval = null;
+    let seconds = 0;
+    let muted = false;
+    let isSpeaking = false;
+    let callActive = false;
+    let currentAudio = null;
+
+    const pillEl = document.getElementById("statePill");
+    const stateTextEl = document.getElementById("stateText");
+    const statusEl = document.getElementById("status");
+    const timerEl = document.getElementById("timer");
+    const transcriptEl = document.getElementById("transcript");
+    const waveBarsEl = document.getElementById("waveBars");
+    const bannerEl = document.getElementById("bookingBanner");
+
+    function setCallState(mode, label, detail) {
+      pillEl.className = "pill " + mode;
+      stateTextEl.textContent = label;
+      if (detail) statusEl.textContent = detail;
+      waveBarsEl.classList.toggle("active-wave", mode === "speaking" || mode === "live");
+    }
+
+    function updateBanner(info) {
+      if (!info) return;
+      bannerEl.style.display = "block";
+      if (info.action === "booked") {
+        bannerEl.className = "booking-banner";
+        const perkStr = info.perk ? ` • Perk: ${info.perk}` : "";
+        bannerEl.innerHTML = `<strong>Confirmed Booking</strong> — Table #${info.table_id} for ${info.party_size} on ${info.date} at ${info.time}${perkStr}`;
+      } else if (info.action === "cancelled") {
+        bannerEl.className = "booking-banner cancelled";
+        bannerEl.innerHTML = `<strong>Reservation Cancelled</strong> — ${info.guest_name} (${info.party_size} guests) on ${info.date} at ${info.time}`;
+      }
+    }
+
+    function addBubble(role, text) {
+      const div = document.createElement("div");
+      div.className = "msg " + (role === "assistant" ? "agent" : "user");
+      div.textContent = text;
+      transcriptEl.appendChild(div);
+      transcriptEl.scrollTop = transcriptEl.scrollHeight;
+    }
+
+    function setupSpeechRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return null;
+      const rec = new SpeechRec();
+      rec.lang = "en-US";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      rec.onstart = () => {
+        if (callActive && !muted && !isSpeaking) {
+          setCallState("live", "Listening", "Listening for your voice...");
+        }
+      };
+
+      rec.onresult = (event) => {
+        const text = event.results[0][0].transcript.trim();
+        if (text && ws && ws.readyState === WebSocket.OPEN) {
+          addBubble("user", text);
+          setCallState("thinking", "Thinking", "Checking availability & tools...");
+          ws.send(JSON.stringify({ type: "user_speech", text }));
+        }
+      };
+
+      rec.onerror = (e) => {
+        if (callActive && !muted && !isSpeaking && e.error !== "aborted") {
+          setTimeout(safeStartListening, 400);
+        }
+      };
+
+      rec.onend = () => {
+        if (callActive && !muted && !isSpeaking) {
+          setTimeout(safeStartListening, 250);
+        }
+      };
+
+      return rec;
+    }
+
+    function safeStartListening() {
+      if (!recognition || !callActive || muted || isSpeaking) return;
+      try { recognition.start(); } catch (_) {}
+    }
+
+    function stopListening() {
+      if (!recognition) return;
+      try { recognition.abort(); } catch (_) {}
+    }
+
+    function playAgentAudio(b64) {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
+      isSpeaking = true;
+      stopListening();
+      setCallState("speaking", "Speaking", "Maple & Fig is speaking...");
+
+      const audio = new Audio("data:audio/mp3;base64," + b64);
+      currentAudio = audio;
+      audio.onended = () => {
+        isSpeaking = false;
+        if (callActive) {
+          if (muted) {
+            setCallState("live", "Muted", "Microphone muted — type or unmute");
+          } else {
+            setCallState("live", "Listening", "Your turn — speak now");
+            safeStartListening();
+          }
+        }
+      };
+      audio.play().catch(() => {
+        isSpeaking = false;
+        if (callActive && !muted) safeStartListening();
+      });
+    }
+
+    function setControlsEnabled(active) {
+      document.getElementById("startBtn").disabled = active;
+      document.getElementById("muteBtn").disabled = !active;
+      document.getElementById("hangupBtn").disabled = !active;
+      document.getElementById("sendBtn").disabled = !active;
+      document.querySelectorAll(".chip").forEach((c) => { c.disabled = !active; });
+    }
+
+    function startCall() {
+      transcriptEl.innerHTML = "";
+      bannerEl.style.display = "none";
+      bannerEl.className = "booking-banner";
+      seconds = 0;
+      muted = false;
+      callActive = true;
+      document.getElementById("muteBtn").textContent = "Mute Mic";
+      recognition = setupSpeechRecognition();
+
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(`${proto}//${location.host}/ws/call`);
+      setCallState("thinking", "Connecting", "Opening live call channel...");
+
+      ws.onopen = () => {
+        setControlsEnabled(true);
+        setCallState("live", "Connected", "Call connected");
+        timerInterval = setInterval(() => {
+          seconds++;
+          const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+          const s = String(seconds % 60).padStart(2, "0");
+          timerEl.textContent = `${m}:${s} • Live Session`;
+        }, 1000);
+      };
+
+      ws.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+        if (msg.type === "agent_turn") {
+          addBubble("assistant", msg.text);
+          if (msg.reservation_event) updateBanner(msg.reservation_event);
+          if (msg.audio_b64) playAgentAudio(msg.audio_b64);
+        } else if (msg.type === "ended") {
+          cleanupUI(`Call logged (${msg.outcome}) to MySQL`);
+        } else if (msg.type === "error") {
+          setCallState("live", "Warning", "Error: " + msg.text);
+        }
+      };
+
+      ws.onclose = () => {
+        if (callActive) cleanupUI("Call disconnected — saved to MySQL");
+      };
+    }
+
+    function toggleMute() {
+      muted = !muted;
+      document.getElementById("muteBtn").textContent = muted ? "Unmute Mic" : "Mute Mic";
+      if (muted) {
+        stopListening();
+        setCallState("live", "Muted", "Microphone muted");
+      } else {
+        setCallState("live", "Listening", "Listening for your voice...");
+        safeStartListening();
+      }
+    }
+
+    function sendText(text) {
+      if (!text || !ws || ws.readyState !== WebSocket.OPEN) return;
+      addBubble("user", text);
+      setCallState("thinking", "Thinking", "Processing request...");
+      ws.send(JSON.stringify({ type: "user_speech", text }));
+    }
+
+    function sendTyped() {
+      const input = document.getElementById("textInput");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      sendText(text);
+    }
+
+    function useChip(el) {
+      sendText(el.dataset.prompt);
+    }
+
+    function hangUp() {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: "hangup" }));
+      }
+      cleanupUI("Call ended — saved to MySQL");
+    }
+
+    function cleanupUI(message) {
+      callActive = false;
+      isSpeaking = false;
+      stopListening();
+      if (currentAudio) currentAudio.pause();
+      clearInterval(timerInterval);
+      timerEl.textContent = "Call ended";
+      setControlsEnabled(false);
+      setCallState("ended", "Ended", message);
+    }
+  </script>
+</body>
+</html>
